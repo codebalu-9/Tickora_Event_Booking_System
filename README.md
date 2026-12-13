@@ -89,6 +89,7 @@ npm run build
 ## Deployment
 
 - Deploy `frontend/` to Vercel with the project root set to `frontend/`.
+- `frontend/vercel.json` configures the SPA fallback so direct links and hard refreshes on routes such as `/register` load correctly.
 - In Vercel project settings, add `VITE_API_URL` with the public Render backend origin (for example, `https://your-service.onrender.com`, without a trailing slash), then redeploy the frontend.
 - Deploy `backend/` to Render as a Node web service using `npm install` as the build command and `npm start` as the start command.
 - Use MongoDB Atlas with a secure production JWT secret.
