@@ -42,7 +42,9 @@ TICKORA is a full-stack event ticket booking platform with separate customer and
    npm run admin:setup --prefix backend
    ```
 
-The admin credentials are the values configured in `backend/.env`; there is no shared default admin password.
+The admin credentials are the values configured in `backend/.env`; there is no shared default admin password. Find Below the admin Credentials
+Username: balu02054@gmail.com
+Password: admin@123
 
 ## URLs
 
