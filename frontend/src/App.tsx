@@ -38,6 +38,13 @@ function saveCustomerSession(token:string,user:unknown,remember:boolean){
 function clearCustomerSession(){localStorage.removeItem("tickora_token");localStorage.removeItem("tickora_user");sessionStorage.removeItem("tickora_session_token");sessionStorage.removeItem("tickora_session_user")}
 function updateStoredCustomer(user:unknown){const storage=sessionStorage.getItem("tickora_session_token")?sessionStorage:localStorage;storage.setItem(storage===sessionStorage?"tickora_session_user":"tickora_user",JSON.stringify(user))}
 
+const apiBaseUrl=(import.meta.env.VITE_API_URL||"").replace(/\/+$/,"");
+const resolveApiAssetUrls=<T,>(value:T):T=>{
+  if(typeof value==="string"&&value.startsWith("/api/uploads/events/"))return `${apiBaseUrl}${value}` as T;
+  if(Array.isArray(value))return value.map(item=>resolveApiAssetUrls(item)) as T;
+  if(value&&typeof value==="object")return Object.fromEntries(Object.entries(value).map(([key,item])=>[key,resolveApiAssetUrls(item)])) as T;
+  return value;
+};
 const api = async (path:string, options:RequestInit={}) => {
   const method=(options.method||"GET").toUpperCase();
   const adminRequest=path.startsWith("/admin/")||(path==="/events"&&method==="POST")||(path.startsWith("/events/")&&["PUT","DELETE"].includes(method))||(path.startsWith("/events/")&&path.endsWith("/add-seats")&&method==="POST");
@@ -47,9 +54,11 @@ const api = async (path:string, options:RequestInit={}) => {
   const headers=new Headers(options.headers);
   if(!(options.body instanceof FormData))headers.set("Content-Type","application/json");
   if(token)headers.set("Authorization",`Bearer ${token}`);
-  const response = await fetch(`/api${path}`,{...options,headers});
+  const response = await fetch(`${apiBaseUrl}/api${path}`,{...options,headers});
   if(!response.ok){const body=await response.json().catch(()=>({message:"Request failed"}));throw new ApiError(body.message||"Request failed",response.status)}
-  return response.status===204?null:response.json();
+  if(response.status===204)return null;
+  const result=await response.json();
+  return apiBaseUrl?resolveApiAssetUrls(result):result;
 };
 const rupees=(n:number)=>`₹${n.toLocaleString("en-IN")}`;
 const dateText=(v:string)=>new Date(v).toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"});
