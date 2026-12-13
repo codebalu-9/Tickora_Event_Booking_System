@@ -35,11 +35,14 @@ TICKORA is a full-stack event ticket booking platform with separate customer and
    ```powershell
    npm run dev
    ```
-6. Configure an administrator in `backend/.env` and seed sample events:
+6. Set `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `backend/.env` to your own admin login. Use a unique, strong password; do not commit the real `.env` file.
+7. Seed sample events and create the administrator:
    ```powershell
    npm run seed
    npm run admin:setup --prefix backend
    ```
+
+The admin credentials are the values configured in `backend/.env`; there is no shared default admin password.
 
 ## URLs
 
